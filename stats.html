@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
   <head>
-    <!-- Google tag (gtag.js), behind the owner switch (CLAUDE.md "Owner switch (GA4)") -->
+    <!-- Google tag (gtag.js), behind the owner switch, with Consent Mode v2 (CLAUDE.md "Owner switch (GA4)" and "Cookie banner and consent") -->
     <script>
       window.dataLayer = window.dataLayer || [];
       function gtag(){dataLayer.push(arguments);}
@@ -13,6 +13,10 @@
           if(localStorage.getItem(k))return;
           if(!/^(www\.)?lottery\.artivicolab\.com$/.test(location.hostname)&&!localStorage.getItem('ga-local'))return;
         }catch(e){return;}
+        gtag('consent','default',{analytics_storage:'denied',ad_storage:'denied',ad_user_data:'denied',ad_personalization:'denied',region:['AT','BE','BG','HR','CY','CZ','DK','EE','FI','FR','DE','GR','HU','IE','IT','LV','LT','LU','MT','NL','PL','PT','RO','SK','SI','ES','SE','IS','LI','NO','GB','CH'],wait_for_update:500});
+        gtag('consent','default',{analytics_storage:'granted',ad_storage:'denied',ad_user_data:'denied',ad_personalization:'denied',wait_for_update:500});
+        try{var c=localStorage.getItem('numberlab.consent');if(c==='granted'||c==='denied')gtag('consent','update',{analytics_storage:c});}catch(e){}
+        window.nlGaOn=true;
         var s=document.createElement('script');
         s.async=true;
         s.src='https://www.googletagmanager.com/gtag/js?id=G-6CYKFJFLZ0';
@@ -21,6 +25,7 @@
         gtag('config', 'G-6CYKFJFLZ0');
       })();
     </script>
+    <script src="/consent.js" defer></script>
     <meta charset="UTF-8" />
     <meta
       name="viewport"
@@ -180,6 +185,9 @@
           </p>
           <p class="footer-contact">
             <a href="mailto:artivicolab@gmail.com">Contact</a>
+          </p>
+          <p class="footer-cookie" hidden>
+            <button type="button" class="cookie-settings" data-cookie-settings>Cookie settings</button>
           </p>
           <p class="footer-built">
             Built by

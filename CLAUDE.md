@@ -5,7 +5,7 @@ Theme: a green-felt casino with gold foil and neon accents (Fraunces serif +
 system sans + SF Mono). Mobile-first, but uses the full width with a
 multi-column layout on wide screens.
 
-Before touching analytics or any page `<head>`, read "Owner switch (GA4)" below.
+Before touching analytics or any page `<head>`, read "Owner switch (GA4)" and "Cookie banner and consent" below.
 
 ## Stack
 - **Vanilla HTML/CSS/JS. No build step, no dependencies, no framework.**
@@ -95,6 +95,38 @@ GA4 is `G-6CYKFJFLZ0`, loaded by gtag.js. Owner rule (2026-12-25), same on every
   Chrome (Playwright, emulate the live host with `page.route` serving local files): a normal visit loads
   gtag.js; `?owner-gradi-7429` and then two other pages send 0 requests to googletagmanager.com or
   google-analytics.com; `?owner-gradi-7429=off` loads it again; localhost never loads it.
+
+## Cookie banner and consent
+Owner rule (2026-12-25, same as EBTNearby): GA4 runs with Consent Mode v2 and a cookie banner.
+- **Defaults (head script, inside the owner switch, before gtag.js is added):** two `gtag('consent','default')`
+  commands, both with `wait_for_update: 500`. EEA + UK + Switzerland (the `region` list: EU27, IS, LI, NO, GB, CH):
+  `analytics_storage`, `ad_storage`, `ad_user_data`, `ad_personalization` all `denied`. Everyone else:
+  `analytics_storage` `granted`, the three ad signals `denied` (no ads here). Then a saved choice in localStorage
+  `numberlab.consent` (`granted` or `denied`) is restored with `gtag('consent','update',{analytics_storage})`.
+  The script sets `window.nlGaOn = true` only when GA actually loads.
+- **Banner:** `consent.js` (one plain script, `<script src="/consent.js" defer>` right after the GA block in every
+  page). It does nothing unless `window.nlGaOn` (so no banner and no footer link with the owner flag, on localhost
+  or any other host). Shown on every first visit everywhere until a choice is saved. Two equal 44px buttons:
+  Accept = update `analytics_storage: granted`, save `granted`; Decline = update `denied`, save `denied`, delete the
+  `_ga` and `_ga_*` cookies (host and parent domains). Text: "We use Google Analytics to count visits. It saves small
+  cookies, with no name or contact details." plus, when the browser time zone is in the EEA/UK/CH (every `Europe/*`
+  zone, Atlantic islands, Cyprus, EU outermost regions; `ASKED` regex copied from EBTNearby's `needsConsent`),
+  "Nothing is counted until you tap Accept.", elsewhere "Tap Decline to stop it." There is no privacy page, so a
+  short line under it says the choice can be changed with Cookie settings in the footer. No dashes, no emojis.
+- **Footer:** every page has `<p class="footer-cookie" hidden><button data-cookie-settings>Cookie settings</button></p>`
+  after Contact; `consent.js` unhides it and a click reopens the banner (focus on Decline).
+- **Look:** CSS at the end of `styles.css` (`.cookie-*`, site tokens). Fixed card above the tab bar
+  (z-index 40, over the tab bar 30 and nav handle 31): phones full width with 12px margins, from 720px bottom left,
+  max 420px. Hidden in print. Fixed, so CLS from it is 0. Measured contrast (2026-12-25): text 10.58:1, note 6.70:1,
+  Decline 10.58:1, Accept (#1c1606 on --gold) 8.78:1, footer link 4.94:1 on the lightest felt. At 390x844 the card
+  leaves the top 30px of "Pull to draw" visible (on 360x640 and 375x667 that button is already under the tab bar
+  without the banner); from 414x896 and on desktop it covers none of it.
+- **Rule for future work:** every new page that loads GA must carry the same head block (owner switch + consent
+  defaults, copied from `index.html` verbatim), the `consent.js` tag and the footer Cookie settings line.
+- **Verify:** headless Chrome emulating the live host (stub Google requests): first visit shows the banner in a US
+  and a European time zone with the right sentence; dataLayer shows the two defaults; Decline removes the banner,
+  saves `denied`, drops `_ga` cookies and the next page restores `update denied`; the footer link reopens it;
+  Accept saves `granted`; `?owner-gradi-7429` and localhost show no banner and no footer link.
 
 ## Dates / SEO freshness
 - `.githooks/pre-commit` runs `.githooks/stamp-dates.js` on every commit to set

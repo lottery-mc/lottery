@@ -1539,3 +1539,57 @@ body::after {
     transition: none !important;
   }
 }
+
+/* ---------- Cookie banner (consent.js, CLAUDE.md "Cookie banner and consent") ---------- */
+.cookie-banner {
+  position: fixed;
+  left: 12px;
+  right: 12px;
+  bottom: calc(var(--tabbar-h) + env(safe-area-inset-bottom) + 6px);
+  z-index: 40;
+  padding: 10px 12px;
+  background: var(--felt-dk);
+  border: 1px solid var(--gold-dk);
+  border-radius: 14px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+  font-family: var(--sans);
+  color: var(--text);
+}
+@media (min-width: 720px) {
+  .cookie-banner { right: auto; left: 16px; max-width: 420px; }
+}
+.cookie-text { font-size: 13.5px; line-height: 1.4; }
+.cookie-note { font-size: 12px; line-height: 1.4; color: var(--sage); margin-top: 4px; }
+.cookie-actions { display: flex; gap: 10px; margin-top: 8px; }
+@media (min-width: 720px) {
+  .cookie-banner { padding: 14px 16px; bottom: calc(var(--tabbar-h) + env(safe-area-inset-bottom) + 10px); }
+  .cookie-text { font-size: 14px; line-height: 1.5; }
+  .cookie-actions { margin-top: 12px; }
+}
+.cookie-btn {
+  flex: 1;
+  min-height: 44px;
+  border-radius: 10px;
+  border: 1px solid var(--gold-hi);
+  background: transparent;
+  color: var(--text);
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.cookie-btn.cookie-accept { background: var(--gold); border-color: var(--gold); color: #1c1606; }
+.cookie-btn:focus-visible { outline: 2px solid var(--neon); outline-offset: 2px; }
+.footer-cookie { margin-top: 8px; }
+.cookie-settings {
+  min-height: 44px;
+  background: none;
+  border: none;
+  font-size: 12.5px;
+  color: var(--gold-hi);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+@media print {
+  .cookie-banner { display: none !important; }
+}
