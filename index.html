@@ -1,14 +1,25 @@
 <!DOCTYPE html>
 <html lang="en">
   <head>
-    <!-- Google tag (gtag.js) -->
-    <script async src="https://www.googletagmanager.com/gtag/js?id=G-6CYKFJFLZ0"></script>
+    <!-- Google tag (gtag.js), behind the owner switch (CLAUDE.md "Owner switch (GA4)") -->
     <script>
       window.dataLayer = window.dataLayer || [];
       function gtag(){dataLayer.push(arguments);}
-      gtag('js', new Date());
-
-      gtag('config', 'G-6CYKFJFLZ0');
+      (function(){
+        var k='owner-gradi-7429';
+        try{
+          var m=new URLSearchParams(location.search).get(k);
+          if(m!==null){if(m==='off')localStorage.removeItem(k);else localStorage.setItem(k,'1');}
+          if(localStorage.getItem(k))return;
+          if(!/^(www\.)?lottery\.artivicolab\.com$/.test(location.hostname)&&!localStorage.getItem('ga-local'))return;
+        }catch(e){return;}
+        var s=document.createElement('script');
+        s.async=true;
+        s.src='https://www.googletagmanager.com/gtag/js?id=G-6CYKFJFLZ0';
+        document.head.appendChild(s);
+        gtag('js', new Date());
+        gtag('config', 'G-6CYKFJFLZ0');
+      })();
     </script>
     <meta charset="UTF-8" />
     <meta
@@ -90,7 +101,7 @@
         "description": "Free Georgia Lottery number generator and Mega Millions statistics tool.",
         "inLanguage": "en-US",
         "datePublished": "2026-06-18",
-        "dateModified": "2026-06-19",
+        "dateModified": "2026-12-25",
         "isAccessibleForFree": true,
         "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
         "publisher": {

@@ -5,6 +5,8 @@ Theme: a green-felt casino with gold foil and neon accents (Fraunces serif +
 system sans + SF Mono). Mobile-first, but uses the full width with a
 multi-column layout on wide screens.
 
+Before touching analytics or any page `<head>`, read "Owner switch (GA4)" below.
+
 ## Stack
 - **Vanilla HTML/CSS/JS. No build step, no dependencies, no framework.**
 - Just open `index.html` in a browser. Fonts (Fraunces) load from Google Fonts.
@@ -72,6 +74,27 @@ Each tab is its own HTML page with its own SEO `<head>`:
 - Responsible gaming is front-and-center: a fairness note on Draw + a full
   footer (affiliation disclaimer, 1-800-GAMBLER, legal age). Keep it honest —
   no strategy/prediction changes the odds.
+
+## Owner switch (GA4)
+GA4 is `G-6CYKFJFLZ0`, loaded by gtag.js. Owner rule (2026-12-25), same on every live site:
+- Opening any page with `https://lottery.artivicolab.com/?owner-gradi-7429` saves localStorage
+  `owner-gradi-7429` = `1` in that browser. From then on gtag.js is never added on that device: no request to
+  googletagmanager.com or google-analytics.com, nothing counted. `https://lottery.artivicolab.com/?owner-gradi-7429=off`
+  removes the flag. Nothing is shown to anyone (no banner, no message).
+- Where: the inline `<script>` at the top of `<head>` in each of `index.html`, `build.html`, `stats.html`,
+  `account.html` (the anonymous function after `function gtag()`). It defines `dataLayer`/`gtag` first (so any
+  code calling `gtag` never throws), then checks the flag, then the hostname, and only then creates the
+  gtag.js `<script>` and calls `gtag('js')`/`gtag('config')`. There is no 404 page or embed; GitHub Pages serves
+  its own 404 without GA.
+- GA loads only on the live hostname `lottery.artivicolab.com` (and `www.`). Localhost, preview hosts and
+  copies load nothing, unless localStorage `ga-local` = `1` (opt-in for browser tests that need GA hits).
+- Rule for future work: any new page, template or GA/tag change must keep this inline check before the tag
+  loads (copy the block from `index.html` verbatim). Never add a second GA or GTM loader, or a plain
+  `<script src=".../gtag/js">`, that skips it.
+- Verify: `grep -n googletagmanager *.html` must show only the `s.src=` line inside the check. Then headless
+  Chrome (Playwright, emulate the live host with `page.route` serving local files): a normal visit loads
+  gtag.js; `?owner-gradi-7429` and then two other pages send 0 requests to googletagmanager.com or
+  google-analytics.com; `?owner-gradi-7429=off` loads it again; localhost never loads it.
 
 ## Dates / SEO freshness
 - `.githooks/pre-commit` runs `.githooks/stamp-dates.js` on every commit to set
